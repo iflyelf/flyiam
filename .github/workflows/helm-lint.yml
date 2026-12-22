@@ -49,13 +49,13 @@ jobs:
           helmfile --version
 
       - name: Lint Chart（含内置 Casdoor 校验）
-        working-directory: charts/flyiam
+        working-directory: charts/flyiam-chart
         run: |
           helm lint templates/flyiam
           helmfile -e default template >/dev/null
 
       - name: 渲染 Chart（各环境）
-        working-directory: charts/flyiam
+        working-directory: charts/flyiam-chart
         run: |
           for env in default dev staging prod; do
             echo "=== 渲染环境: ${env} ==="

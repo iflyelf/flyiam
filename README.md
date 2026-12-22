@@ -76,7 +76,7 @@ docker compose up -d
 ### Kubernetes
 
 ```bash
-cd charts/flyiam
+cd charts/flyiam-chart
 
 export FLYIAM_DB_HOST="postgres.default.svc.cluster.local"
 export FLYIAM_DB_PASSWORD="your-db-password"
@@ -144,7 +144,7 @@ cd web && npm install && npm run dev
 cmd/api/              程序入口
 internal/             后端源码（config/svc/handler/logic/middleware/model/pkg）
 web/                  Vue 3 前端（构建产物嵌入二进制）
-charts/flyiam/        Helm Chart（含内置 Casdoor）
+charts/flyiam-chart/        Helm Chart（含内置 Casdoor）
 deploy/               部署物料（sql / docker / nginx）
 docs/                 文档（design / development / testing / deployment）
 etc/                  示例配置

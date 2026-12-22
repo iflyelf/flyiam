@@ -75,7 +75,7 @@ docker restart casdoor
 ## 6. Helm Chart 校验
 
 ```bash
-cd charts/flyiam
+cd charts/flyiam-chart
 helmfile -e default lint       # 语法检查
 helmfile -e default template   # 渲染清单（确认含 casdoor 相关资源）
 ```

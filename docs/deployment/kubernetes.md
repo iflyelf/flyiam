@@ -1,6 +1,6 @@
 # 部署 - Kubernetes
 
-本项目提供 Helmfile + 本地固定版本 Helm Chart（源码 `charts/flyiam/templates/flyiam`，打包 `charts/flyiam-1.0.0.tgz`），**内置 Casdoor**，支持多环境部署。
+本项目提供 Helmfile + 本地固定版本 Helm Chart（源码 `charts/flyiam-chart/templates/flyiam`，打包 `charts/flyiam-1.0.0.tgz`），**内置 Casdoor**，支持多环境部署。
 
 ## 1. 架构
 
@@ -33,7 +33,7 @@ Chart 仅暴露 ClusterIP Service，不包含 Ingress；域名访问请在集群
 ## 3. 快速部署
 
 ```bash
-cd charts/flyiam
+cd charts/flyiam-chart
 
 # 必填环境变量
 export FLYIAM_DB_HOST="postgres.default.svc.cluster.local"
@@ -69,7 +69,7 @@ helmfile -e prod sync
 ### 3.0 Chart 版本与生命周期
 
 ```bash
-cd charts/flyiam
+cd charts/flyiam-chart
 bash update-charts.sh                 # 重新打包 templates/flyiam -> charts/flyiam-<version>.tgz
 bash update-charts.sh --version 1.1.0 # 更新 Chart 版本并同步 values/_base.yaml.gotmpl
 helmfile -f helmfile.yaml.gotmpl sync # wait:false，不等待镜像拉取
@@ -169,7 +169,7 @@ Casdoor 与 FlyIAM **共用同一数据库**（表前缀 `casdoor_`），
 
 ## 5. 配置项（节选）
 
-`charts/flyiam/values/_base.yaml.gotmpl` 集中管理，全部支持环境变量覆盖：
+`charts/flyiam-chart/values/_base.yaml.gotmpl` 集中管理，全部支持环境变量覆盖：
 
 | 变量 | 说明 | 默认 |
 |------|------|------|

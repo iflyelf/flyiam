@@ -113,7 +113,7 @@ CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o di
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/flyiam-windows-amd64.exe ./cmd/api
 
 # Helm Chart 校验
-cd charts/flyiam && helmfile -e default lint
+cd charts/flyiam-chart && helmfile -e default lint
 ```
 
 ## 8. 版本基线

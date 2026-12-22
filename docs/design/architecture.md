@@ -67,7 +67,7 @@ flyiam/
 │       ├── cache/          Redis 封装
 │       └── web/            前端资源嵌入（//go:embed）
 ├── web/                    Vue 3 前端源码
-├── charts/flyiam/          Helm Chart（含内置 Casdoor）
+├── charts/flyiam-chart/          Helm Chart（含内置 Casdoor）
 ├── deploy/                 部署物料（sql / docker / nginx）
 ├── docs/                   文档
 └── etc/                    示例配置

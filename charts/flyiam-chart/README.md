@@ -28,7 +28,7 @@ FlyIAM 统一用户管理系统的 Helm Chart，**内置 Casdoor 认证中心**�
 ## 快速开始
 
 ```bash
-cd charts/flyiam
+cd charts/flyiam-chart
 
 export FLYIAM_DB_HOST="postgres.default.svc.cluster.local"
 export FLYIAM_DB_PORT="5432"
@@ -73,7 +73,7 @@ helmfile -f helmfile.yaml.gotmpl destroy
 ## 项目结构
 
 ```
-charts/flyiam/
+charts/flyiam-chart/
 ├── helmfile.yaml.gotmpl          # Helmfile 主配置（多环境、hooks、自动清理）
 ├── update-charts.sh              # 本地 Chart 打包/版本更新脚本
 ├── values/
@@ -299,7 +299,7 @@ helmfile sync
 
 ## 运维操作
 
-统一在 `charts/flyiam` 目录执行：
+统一在 `charts/flyiam-chart` 目录执行：
 
 ```bash
 # 安装部署
