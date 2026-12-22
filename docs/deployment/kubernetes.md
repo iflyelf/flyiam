@@ -1,6 +1,6 @@
 # 部署 - Kubernetes
 
-本项目提供 Helm Chart（`charts/flyiam`），**内置 Casdoor**，采用 Helmfile 多环境管理。
+本项目提供 Helmfile + 本地固定版本 Helm Chart（源码 `charts/flyiam/templates/flyiam`，打包 `charts/flyiam-1.0.0.tgz`），**内置 Casdoor**，支持多环境部署。
 
 ## 1. 架构
 
@@ -65,6 +65,23 @@ helmfile sync
 # 指定环境
 helmfile -e prod sync
 ```
+
+### 3.0 Chart 版本与生命周期
+
+```bash
+cd charts/flyiam
+bash update-charts.sh                 # 重新打包 templates/flyiam -> charts/flyiam-<version>.tgz
+bash update-charts.sh --version 1.1.0 # 更新 Chart 版本并同步 values/_base.yaml.gotmpl
+helmfile -f helmfile.yaml.gotmpl sync # wait:false，不等待镜像拉取
+helmfile -f helmfile.yaml.gotmpl destroy
+```
+
+- `helmfile` 使用本地固定版本 `charts/flyiam-{{ .Values.chartVersion }}.tgz`；
+- `sync` 前会执行 `prepare` Hook，自动修正旧 Helm release 遗留资源的归属元数据；
+- `presync` 会等待 Terminating 命名空间彻底删除后再部署；
+- `destroy` 的全局 cleanup Hook 会强制清理 PVC/PV/VolumeAttachment 和命名空间；
+- FlyIAM 与 Casdoor 所有 Pod/容器均设置 `appArmorProfile.type: Unconfined`，保留 `seccompProfile: RuntimeDefault`；
+- 两个 Deployment 均使用 `RollingUpdate`（`maxUnavailable: 0`、`maxSurge: 1`），并强制节点亲和性 + Pod 硬反亲和性。
 
 ### 3.1 节点亲和性
 
@@ -161,8 +178,9 @@ Casdoor 与 FlyIAM **共用同一数据库**（表前缀 `casdoor_`），
 | `FLYIAM_IMAGE_REGISTRY` | 应用镜像仓库（华为云，国内可访问） | `swr.cn-east-3.myhuaweicloud.com` |
 | `FLYIAM_IMAGE_REPOSITORY` | 应用镜像路径 | `iflyelf/flyiam` |
 | `FLYIAM_IMAGE_TAG` | 应用镜像标签 | `latest` |
-| `FLYIAM_IMAGE_PULL_POLICY` | 应用镜像拉取策略 | `Always` |
-| `CASDOOR_IMAGE_PULL_POLICY` | Casdoor 镜像拉取策略 | `Always` |
+| `FLYIAM_CHART_VERSION` | 本地固定版本 Chart 版本 | `1.0.0` |
+| `FLYIAM_IMAGE_PULL_POLICY` | 应用镜像拉取策略 | `IfNotPresent` |
+| `CASDOOR_IMAGE_PULL_POLICY` | Casdoor 镜像拉取策略 | `IfNotPresent` |
 | `CASDOOR_INIT_IMAGE_TAG` | Casdoor initContainer 镜像标签 | `1.36` |
 | `CASDOOR_REDIS_SESSION_ENABLED` | Casdoor 会话 Redis 共享（多副本必开） | 跟随 `FLYIAM_REDIS_ENABLED` |
 | `CASDOOR_REDIS_DB` | Casdoor 会话 Redis 数据库编号 | `1` |

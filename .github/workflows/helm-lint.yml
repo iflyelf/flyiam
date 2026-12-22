@@ -50,7 +50,9 @@ jobs:
 
       - name: Lint Chart（含内置 Casdoor 校验）
         working-directory: charts/flyiam
-        run: helmfile -e default lint
+        run: |
+          helm lint templates/flyiam
+          helmfile -e default template >/dev/null
 
       - name: 渲染 Chart（各环境）
         working-directory: charts/flyiam

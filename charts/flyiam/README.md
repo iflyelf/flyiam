@@ -9,10 +9,13 @@ FlyIAM 统一用户管理系统的 Helm Chart，**内置 Casdoor 认证中心**�
 
 - ✅ **内置 Casdoor**（`casbin/casdoor:latest`，中文 / 上海时区）
 - ✅ **零手工初始化**：自动建表、自动创建组织 / 应用 / 管理员
-- ✅ **Helmfile 结构** + 多环境（default / dev / staging / prod）
+- ✅ **Helmfile + 本地固定版本 Chart**：源码位于 `templates/flyiam`，打包为 `charts/flyiam-<version>.tgz`，由 `values/_base.yaml.gotmpl` 的 `chartVersion` 固定版本
+- ✅ **SWR 镜像与滚动更新**：FlyIAM 应用默认使用华为云 SWR 镜像，`imagePullPolicy: IfNotPresent`；FlyIAM 与 Casdoor 均采用 `RollingUpdate`（`maxUnavailable: 0`、`maxSurge: 1`）
 - ✅ **全量环境变量覆盖**（`{{ env "VAR" | default "值" }}`）
 - ✅ **部署前置条件检查**（hooks）
-- ✅ 高可用（多副本 + Pod 反亲和性）、HPA
+- ✅ **高可用**：多副本 + 硬性节点亲和性 + Pod 硬反亲和性 + HPA
+- ✅ **AppArmor 兼容**：所有 Pod/容器设置 `appArmorProfile.type: Unconfined`，保留 seccomp `RuntimeDefault`
+- ✅ **自动清理**：`helmfile destroy` 强制清理 PVC/PV/VolumeAttachment/命名空间；CronJob 场景统一 TTL 清理
 - ✅ 外置 PostgreSQL / Redis（密码集中在 `values/_base.yaml.gotmpl`）
 
 ## 前置要求
@@ -45,25 +48,53 @@ helmfile sync
 
 首次启动会自动：建表 → 创建 Casdoor 组织/应用/管理员 → 回填应用凭据。
 
+## Chart 更新与生命周期
+
+```bash
+# 重新打包本地 Chart（默认使用 templates/flyiam/Chart.yaml 版本）
+bash update-charts.sh
+
+# 指定版本并同步更新 values/_base.yaml.gotmpl 中的 chartVersion
+bash update-charts.sh --version 1.1.0
+
+# 预览/部署（默认 wait:false，不等待镜像拉取和 Pod Ready）
+helmfile -f helmfile.yaml.gotmpl diff
+helmfile -f helmfile.yaml.gotmpl sync
+
+# 卸载并自动强制清理 PVC/PV/VolumeAttachment/命名空间
+helmfile -f helmfile.yaml.gotmpl destroy
+```
+
+> `helmfile sync` 使用本地固定版本 `charts/flyiam-<chartVersion>.tgz`，不会自动联网拉取 Chart。
+> 卸载时 cleanup hook 会清理残留 PVC/PV/VolumeAttachment 和命名空间；若命名空间仍处于 `Terminating`，下一次 `presync` 会自动等待其删除完成。
+> `prepare` hook 会自动修正旧 Helm release 遗留资源的归属元数据（如 `flyiam-secret`、Deployment、Service、ConfigMap 等）。
+> 当前 Chart 不包含 CronJob 和数据库备份脚本；如果后续新增定时任务，请遵循统一规范：CronJob 设置 `ttlSecondsAfterFinished: 3600` 自动清理历史 Job/Pod，备份脚本使用 `EXIT trap` 确保备份失败时也清理过期备份文件。
+
 ## 项目结构
 
 ```
 charts/flyiam/
-├── Chart.yaml
-├── helmfile.yaml.gotmpl          # Helmfile 主配置（多环境）
+├── helmfile.yaml.gotmpl          # Helmfile 主配置（多环境、hooks、自动清理）
+├── update-charts.sh              # 本地 Chart 打包/版本更新脚本
 ├── values/
 │   ├── _base.yaml.gotmpl        # 公共默认值（唯一需要编辑的配置文件）
 │   └── flyiam.yaml.gotmpl       # Chart 值模板
-└── templates/
-    ├── deployment.yaml           # FlyIAM 应用
-    ├── service.yaml
-    ├── secret.yaml
-    ├── serviceaccount.yaml
-    ├── hpa.yaml
-    ├── casdoor-configmap.yaml    # Casdoor app.conf 模板
-    ├── casdoor-deployment.yaml   # 内置 Casdoor
-    ├── casdoor-service.yaml
-    └── NOTES.txt
+├── templates/
+│   └── flyiam/                   # 本地 Chart 源码
+│       ├── Chart.yaml
+│       ├── values.yaml           # helm lint / 独立安装默认值
+│       └── templates/
+│           ├── deployment.yaml
+│           ├── service.yaml
+│           ├── secret.yaml
+│           ├── serviceaccount.yaml
+│           ├── hpa.yaml
+│           ├── casdoor-configmap.yaml
+│           ├── casdoor-deployment.yaml
+│           ├── casdoor-service.yaml
+│           └── NOTES.txt
+└── charts/
+    └── flyiam-1.0.0.tgz          # 固定版本打包产物（helmfile 引用）
 ```
 
 ## 多环境
@@ -96,7 +127,8 @@ charts/flyiam/
 | `FLYIAM_IMAGE_REGISTRY` | 应用镜像仓库（华为云，国内可访问） | `swr.cn-east-3.myhuaweicloud.com` |
 | `FLYIAM_IMAGE_REPOSITORY` | 应用镜像路径 | `iflyelf/flyiam` |
 | `FLYIAM_IMAGE_TAG` | 应用镜像标签 | `latest` |
-| `FLYIAM_IMAGE_PULL_POLICY` | 应用镜像拉取策略 | `Always` |
+| `FLYIAM_CHART_VERSION` | 本地打包 Chart 版本（对应 `charts/flyiam-<version>.tgz`） | `1.0.0` |
+| `FLYIAM_IMAGE_PULL_POLICY` | 应用镜像拉取策略 | `IfNotPresent` |
 | `FLYIAM_NODE_LABEL` / `FLYIAM_NODE_LABEL_VALUE` | 硬性节点亲和性标签 | `flyiam` / `true` |
 | `FLYIAM_DB_HOST` / `FLYIAM_DB_PASSWORD` | 数据库 | - |
 | `FLYIAM_REDIS_HOST` / `FLYIAM_REDIS_PASSWORD` | 缓存 | - |
@@ -133,9 +165,9 @@ charts/flyiam/
 | `CASDOOR_ENABLED` | 部署内置 Casdoor | `true` |
 | `CASDOOR_REPLICAS` | Casdoor 副本数 | `2` |
 | `CASDOOR_REDIS_SESSION_ENABLED` | Casdoor 会话是否用 Redis 共享（多副本必须开启） | 跟随 `FLYIAM_REDIS_ENABLED`（默认 `true`） |
-| `CASDOOR_REDIS_DB` | Casdoor 会话 Redis 数据库编号（地址/端口/密码复用 `FLYIAM_REDIS_*`） | `1` |
+| `CASDOOR_REDIS_DB` | Casdoor 会话 Redis 数据库编号（地址/端口/密码复用 `FLYIAM_REDIS_*`） | `12` |
 | `CASDOOR_IMAGE_TAG` | Casdoor 镜像标签 | `latest` |
-| `CASDOOR_IMAGE_PULL_POLICY` | Casdoor 镜像拉取策略 | `Always` |
+| `CASDOOR_IMAGE_PULL_POLICY` | Casdoor 镜像拉取策略 | `IfNotPresent` |
 | `CASDOOR_INIT_IMAGE_TAG` | Casdoor initContainer 镜像标签（生成 app.conf） | `1.36` |
 | `CASDOOR_TIMEZONE` | Casdoor 时区 | `Asia/Shanghai` |
 

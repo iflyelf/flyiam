@@ -17,6 +17,8 @@ metadata:
     app.kubernetes.io/component: casdoor
 spec:
   replicas: {{ .Values.casdoor.replicaCount }}
+  strategy:
+    {{- toYaml .Values.casdoor.strategy | nindent 4 }}
   selector:
     matchLabels:
       {{- include "flyiam.selectorLabels" . | nindent 6 }}
@@ -29,6 +31,12 @@ spec:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/casdoor-configmap.yaml") . | sha256sum }}
     spec:
+      securityContext:
+        # 规避 Ubuntu kernel 7.0.0-42+ AppArmor 叠加 profile 拦截进程信号；seccomp 仍保持 RuntimeDefault
+        appArmorProfile:
+          type: Unconfined
+        seccompProfile:
+          type: RuntimeDefault
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
@@ -38,6 +46,11 @@ spec:
         - name: prepare-config
           image: "{{ .Values.casdoor.initImage.registry }}/{{ .Values.casdoor.initImage.repository }}:{{ .Values.casdoor.initImage.tag }}"
           imagePullPolicy: {{ .Values.casdoor.initImage.pullPolicy }}
+          securityContext:
+            appArmorProfile:
+              type: Unconfined
+            seccompProfile:
+              type: RuntimeDefault
           command:
             - sh
             - -c
@@ -77,6 +90,11 @@ spec:
         - name: casdoor
           image: "{{ .Values.casdoor.image.registry }}/{{ .Values.casdoor.image.repository }}:{{ .Values.casdoor.image.tag }}"
           imagePullPolicy: {{ .Values.casdoor.image.pullPolicy }}
+          securityContext:
+            appArmorProfile:
+              type: Unconfined
+            seccompProfile:
+              type: RuntimeDefault
           ports:
             - name: http
               containerPort: {{ .Values.casdoor.service.port }}

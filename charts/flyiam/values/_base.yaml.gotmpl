@@ -11,6 +11,8 @@
 #   未设置环境变量时使用默认值，无需修改文件即可通过 export 覆盖任意配置。
 
 # ==================== 基础配置 ====================
+# 本地 Chart 固定版本（由 update-charts.sh 同步）
+chartVersion: '{{ env "FLYIAM_CHART_VERSION" | default "1.0.0" }}'
 # 命名空间
 namespace: '{{ env "FLYIAM_NAMESPACE" | default "flyiam" }}'
 # 环境标识（用于资源标签）
@@ -24,7 +26,7 @@ imageRepository: '{{ env "FLYIAM_IMAGE_REPOSITORY" | default "iflyelf/flyiam" }}
 # FlyIAM 镜像标签
 imageTag: '{{ env "FLYIAM_IMAGE_TAG" | default "latest" }}'
 # 镜像拉取策略
-imagePullPolicy: '{{ env "FLYIAM_IMAGE_PULL_POLICY" | default "Always" }}'
+imagePullPolicy: '{{ env "FLYIAM_IMAGE_PULL_POLICY" | default "IfNotPresent" }}'
 
 # ==================== 服务端口配置 ====================
 # FlyIAM 服务端口
@@ -40,13 +42,13 @@ replicas: {{ env "FLYIAM_REPLICAS" | default "2" }}
 # 数据库类型
 dbType: '{{ env "FLYIAM_DB_TYPE" | default "postgres" }}'
 # 数据库地址
-dbHost: '{{ env "FLYIAM_DB_HOST" | default "postgres.default.svc.cluster.local" }}'
+dbHost: '{{ env "FLYIAM_DB_HOST" | default "10.1.230.8" }}'
 # 数据库端口
-dbPort: {{ env "FLYIAM_DB_PORT" | default "5432" }}
+dbPort: {{ env "FLYIAM_DB_PORT" | default "5000" }}
 # 数据库名称
 dbName: '{{ env "FLYIAM_DB_NAME" | default "flyiam" }}'
 # 数据库用户名
-dbUser: '{{ env "FLYIAM_DB_USER" | default "flyiam" }}'
+dbUser: '{{ env "FLYIAM_DB_USER" | default "iflyelf" }}'
 # 数据库密码（优先从环境变量读取，生产环境建议使用 existingSecret）
 dbPassword: '{{ env "FLYIAM_DB_PASSWORD" | default "ysyh!9Sky" }}'
 # 数据库 SSL 模式
@@ -60,13 +62,13 @@ dbConnMaxLifetime: {{ env "FLYIAM_DB_CONN_MAX_LIFETIME" | default "3600" }}
 # 是否启用 Redis 缓存
 redisEnabled: {{ env "FLYIAM_REDIS_ENABLED" | default "true" }}
 # Redis 地址
-redisHost: '{{ env "FLYIAM_REDIS_HOST" | default "redis.default.svc.cluster.local" }}'
+redisHost: '{{ env "FLYIAM_REDIS_HOST" | default "10.1.230.44" }}'
 # Redis 端口
-redisPort: {{ env "FLYIAM_REDIS_PORT" | default "6379" }}
+redisPort: {{ env "FLYIAM_REDIS_PORT" | default "7000" }}
 # Redis 密码（优先从环境变量读取）
-redisPassword: '{{ env "FLYIAM_REDIS_PASSWORD" | default "ysyh!9Sky" }}'
+redisPassword: '{{ env "FLYIAM_REDIS_PASSWORD" | default "uFb7QG5E2Nbw4u3" }}'
 # Redis 数据库编号
-redisDb: {{ env "FLYIAM_REDIS_DB" | default "0" }}
+redisDb: {{ env "FLYIAM_REDIS_DB" | default "11" }}
 # Redis 缓存 TTL（秒）
 redisCacheTtl: {{ env "FLYIAM_REDIS_CACHE_TTL" | default "300" }}
 
@@ -88,7 +90,7 @@ casdoorImageRegistry: '{{ env "CASDOOR_IMAGE_REGISTRY" | default "docker.io" }}'
 casdoorImageRepository: '{{ env "CASDOOR_IMAGE_REPOSITORY" | default "casbin/casdoor" }}'
 casdoorImageTag: '{{ env "CASDOOR_IMAGE_TAG" | default "latest" }}'
 # Casdoor 镜像拉取策略
-casdoorImagePullPolicy: '{{ env "CASDOOR_IMAGE_PULL_POLICY" | default "Always" }}'
+casdoorImagePullPolicy: '{{ env "CASDOOR_IMAGE_PULL_POLICY" | default "IfNotPresent" }}'
 # Casdoor initContainer 镜像（生成 app.conf，替换数据库密码占位符）
 casdoorInitImageRegistry: '{{ env "CASDOOR_INIT_IMAGE_REGISTRY" | default "docker.io" }}'
 casdoorInitImageRepository: '{{ env "CASDOOR_INIT_IMAGE_REPOSITORY" | default "library/busybox" }}'
@@ -104,7 +106,7 @@ casdoorReplicas: {{ env "CASDOOR_REPLICAS" | default "2" }}
 # 地址/端口/密码复用上方 FLYIAM_REDIS_*（密码走 Secret，由 initContainer 注入，不落明文），
 # 仅会话 DB 需与 FlyIAM 缓存 DB 分开，避免键冲突。
 casdoorRedisSessionEnabled: {{ env "CASDOOR_REDIS_SESSION_ENABLED" | default (env "FLYIAM_REDIS_ENABLED" | default "true") }}
-casdoorRedisDb: {{ env "CASDOOR_REDIS_DB" | default "1" }}
+casdoorRedisDb: {{ env "CASDOOR_REDIS_DB" | default "12" }}
 # Service 与端口
 casdoorServiceName: '{{ env "CASDOOR_SERVICE_NAME" | default "casdoor" }}'
 casdoorServicePort: {{ env "CASDOOR_SERVICE_PORT" | default "8000" }}
@@ -125,13 +127,13 @@ casdoorResourcesLimitsMemory: '{{ env "CASDOOR_RES_LIM_MEM" | default "1Gi" }}'
 #   - 集群内方式（默认）：http://casdoor:8000（指向 Chart 内 casdoor Service）
 #   - 外置域名方式：https://casdoor.example.com（标准端口 443）/ http://casdoor.example.com（标准端口 80）
 #     标准端口无需显式书写端口号
-casdoorEndpoint: '{{ env "FLYIAM_CASDOOR_ENDPOINT" | default "http://casdoor:8000" }}'
+casdoorEndpoint: '{{ env "FLYIAM_CASDOOR_ENDPOINT" | default "http://flysso.iflytek.com" }}'
 # Casdoor 公开地址（浏览器访问；跨域名 / 外置域名部署时填写，留空则回退为 casdoorEndpoint）
 #   外置域名默认使用标准端口，无需显式书写端口号：
 #     https://casdoor.example.com  → 443
 #     http://casdoor.example.com   → 80
 #   同时作为内置 Casdoor 的 origin（app.conf），用于生成正确的登录跳转地址
-casdoorPublicEndpoint: '{{ env "FLYIAM_CASDOOR_PUBLIC_ENDPOINT" | default "" }}'
+casdoorPublicEndpoint: '{{ env "FLYIAM_CASDOOR_PUBLIC_ENDPOINT" | default "http://flysso.iflytek.com" }}'
 # 应用凭据：留空则由程序自动创建并持久化（推荐）
 casdoorClientId: '{{ env "FLYIAM_CASDOOR_CLIENT_ID" | default "" }}'
 casdoorClientSecret: '{{ env "FLYIAM_CASDOOR_CLIENT_SECRET" | default "" }}'

@@ -1,0 +1,108 @@
+# FlyIAM Chart 默认值（仅用于 helm lint / 独立 helm 安装的最小默认配置）
+# 生产部署请通过 Helmfile 的 values/_base.yaml.gotmpl 与 values/flyiam.yaml.gotmpl 覆盖。
+nameOverride: ""
+fullnameOverride: ""
+replicaCount: 2
+image:
+  registry: swr.cn-east-3.myhuaweicloud.com
+  repository: iflyelf/flyiam
+  tag: latest
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+service:
+  type: ClusterIP
+  port: 8081
+  sessionAffinity: ClientIP
+resources: {}
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+nodeSelector: {}
+affinity: {}
+tolerations: []
+livenessProbe: {}
+readinessProbe: {}
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+podSecurityContext:
+  appArmorProfile:
+    type: Unconfined
+  seccompProfile:
+    type: RuntimeDefault
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+securityContext:
+  appArmorProfile:
+    type: Unconfined
+  seccompProfile:
+    type: RuntimeDefault
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+podAnnotations: {}
+podLabels: {}
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 0
+    maxSurge: 1
+env: []
+envFrom: []
+existingSecret: ""
+secret:
+  DB_PASSWORD: ""
+  REDIS_PASSWORD: ""
+  JWT_SECRET: ""
+  ADMIN_PASSWORD: ""
+  CASDOOR_CLIENT_ID: ""
+  CASDOOR_CLIENT_SECRET: ""
+casdoor:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: casbin/casdoor
+    tag: latest
+    pullPolicy: IfNotPresent
+  initImage:
+    registry: docker.io
+    repository: library/busybox
+    tag: "1.36"
+    pullPolicy: IfNotPresent
+  replicaCount: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  service:
+    name: casdoor
+    port: 8000
+  timezone: Asia/Shanghai
+  staticBaseUrl: https://cdn.casbin.org
+  runMode: prod
+  redisSession:
+    enabled: false
+    host: redis.default.svc.cluster.local
+    port: 6379
+    db: 12
+  autoSetup: true
+  autoRedirectUri: true
+  database:
+    host: postgres.default.svc.cluster.local
+    port: 5432
+    name: flyiam
+    user: flyiam
+    sslMode: disable
+    tablePrefix: casdoor_
+  resources: {}
+  origin: http://casdoor:8000
+  affinity: {}
+casdoorDefaultPassword: ""

@@ -126,6 +126,11 @@ serviceAccount:
 # Pod 安全上下文
 # ============================================
 podSecurityContext:
+  # 规避 Ubuntu kernel 7.0.0-42+ AppArmor 叠加 profile 拦截进程信号；seccomp 仍保持 RuntimeDefault
+  appArmorProfile:
+    type: Unconfined
+  seccompProfile:
+    type: RuntimeDefault
   runAsNonRoot: true
   runAsUser: 1000
   runAsGroup: 1000
@@ -133,6 +138,10 @@ podSecurityContext:
   fsGroupChangePolicy: "OnRootMismatch"
 
 securityContext:
+  appArmorProfile:
+    type: Unconfined
+  seccompProfile:
+    type: RuntimeDefault
   allowPrivilegeEscalation: false
   capabilities:
     drop:
@@ -300,6 +309,12 @@ casdoor:
     pullPolicy: {{ .Values.casdoorInitImagePullPolicy | quote }}
   # 副本数（有状态服务，建议单副本）
   replicaCount: {{ .Values.casdoorReplicas }}
+  # 滚动更新策略
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   # Service 配置
   service:
     name: {{ .Values.casdoorServiceName | quote }}
