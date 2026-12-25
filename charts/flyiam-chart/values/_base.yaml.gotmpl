@@ -55,7 +55,9 @@ dbPassword: '{{ env "FLYIAM_DB_PASSWORD" | default "ysyh!9Sky" }}'
 dbSslMode: '{{ env "FLYIAM_DB_SSL_MODE" | default "disable" }}'
 # 数据库连接池配置
 dbMaxOpenConns: {{ env "FLYIAM_DB_MAX_OPEN_CONNS" | default "100" }}
+# 数据库最大空闲连接数（环境变量：FLYIAM_DB_MAX_IDLE_CONNS）
 dbMaxIdleConns: {{ env "FLYIAM_DB_MAX_IDLE_CONNS" | default "10" }}
+# 数据库连接最大存活时间（环境变量：FLYIAM_DB_CONN_MAX_LIFETIME）
 dbConnMaxLifetime: {{ env "FLYIAM_DB_CONN_MAX_LIFETIME" | default "3600" }}
 
 # ==================== Redis 配置（外置）====================
@@ -87,14 +89,19 @@ adminPassword: '{{ env "FLYIAM_ADMIN_PASSWORD" | default "ysyh!9Sky" }}'
 casdoorEnabled: {{ env "CASDOOR_ENABLED" | default "true" }}
 # Casdoor 镜像（官方最新镜像）
 casdoorImageRegistry: '{{ env "CASDOOR_IMAGE_REGISTRY" | default "docker.io" }}'
+# casdoor 镜像 仓库路径 配置（环境变量：CASDOOR_IMAGE_REPOSITORY）
 casdoorImageRepository: '{{ env "CASDOOR_IMAGE_REPOSITORY" | default "casbin/casdoor" }}'
+# casdoor 镜像 标签 配置（环境变量：CASDOOR_IMAGE_TAG）
 casdoorImageTag: '{{ env "CASDOOR_IMAGE_TAG" | default "latest" }}'
 # Casdoor 镜像拉取策略
 casdoorImagePullPolicy: '{{ env "CASDOOR_IMAGE_PULL_POLICY" | default "IfNotPresent" }}'
 # Casdoor initContainer 镜像（生成 app.conf，替换数据库密码占位符）
 casdoorInitImageRegistry: '{{ env "CASDOOR_INIT_IMAGE_REGISTRY" | default "docker.io" }}'
+# casdoor Init 镜像 仓库路径 配置（环境变量：CASDOOR_INIT_IMAGE_REPOSITORY）
 casdoorInitImageRepository: '{{ env "CASDOOR_INIT_IMAGE_REPOSITORY" | default "library/busybox" }}'
+# casdoor Init 镜像 标签 配置（环境变量：CASDOOR_INIT_IMAGE_TAG）
 casdoorInitImageTag: '{{ env "CASDOOR_INIT_IMAGE_TAG" | default "1.36" }}'
+# casdoor Init 镜像 拉取策略 配置（环境变量：CASDOOR_INIT_IMAGE_PULL_POLICY）
 casdoorInitImagePullPolicy: '{{ env "CASDOOR_INIT_IMAGE_PULL_POLICY" | default "IfNotPresent" }}'
 # 副本数（Casdoor 默认 2；多副本必须共享会话，见 casdoorRedisSession 配置）
 casdoorReplicas: {{ env "CASDOOR_REPLICAS" | default "2" }}
@@ -106,9 +113,11 @@ casdoorReplicas: {{ env "CASDOOR_REPLICAS" | default "2" }}
 # 地址/端口/密码复用上方 FLYIAM_REDIS_*（密码走 Secret，由 initContainer 注入，不落明文），
 # 仅会话 DB 需与 FlyIAM 缓存 DB 分开，避免键冲突。
 casdoorRedisSessionEnabled: {{ env "CASDOOR_REDIS_SESSION_ENABLED" | default (env "FLYIAM_REDIS_ENABLED" | default "true") }}
+# casdoor Redis Db 配置（环境变量：CASDOOR_REDIS_DB）
 casdoorRedisDb: {{ env "CASDOOR_REDIS_DB" | default "12" }}
 # Service 与端口
 casdoorServiceName: '{{ env "CASDOOR_SERVICE_NAME" | default "casdoor" }}'
+# casdoor 服务 端口 配置（环境变量：CASDOOR_SERVICE_PORT）
 casdoorServicePort: {{ env "CASDOOR_SERVICE_PORT" | default "8000" }}
 # 时区（上海）
 casdoorTimezone: '{{ env "CASDOOR_TIMEZONE" | default "Asia/Shanghai" }}'
@@ -118,8 +127,11 @@ casdoorStaticBaseUrl: '{{ env "CASDOOR_STATIC_BASE_URL" | default "https://cdn.c
 casdoorRunMode: '{{ env "CASDOOR_RUN_MODE" | default "prod" }}'
 # Casdoor 资源限制
 casdoorResourcesRequestsCpu: '{{ env "CASDOOR_RES_REQ_CPU" | default "100m" }}'
+# casdoor 资源 requests 内存 配置（环境变量：CASDOOR_RES_REQ_MEM）
 casdoorResourcesRequestsMemory: '{{ env "CASDOOR_RES_REQ_MEM" | default "256Mi" }}'
+# casdoor 资源 限制 CPU 配置（环境变量：CASDOOR_RES_LIM_CPU）
 casdoorResourcesLimitsCpu: '{{ env "CASDOOR_RES_LIM_CPU" | default "1" }}'
+# casdoor 资源 限制 内存 配置（环境变量：CASDOOR_RES_LIM_MEM）
 casdoorResourcesLimitsMemory: '{{ env "CASDOOR_RES_LIM_MEM" | default "1Gi" }}'
 
 # ==================== Casdoor 应用对接配置（FlyIAM → Casdoor）====================
@@ -136,14 +148,17 @@ casdoorEndpoint: '{{ env "FLYIAM_CASDOOR_ENDPOINT" | default "http://flysso.ifly
 casdoorPublicEndpoint: '{{ env "FLYIAM_CASDOOR_PUBLIC_ENDPOINT" | default "http://flysso.iflytek.com" }}'
 # 应用凭据：留空则由程序自动创建并持久化（推荐）
 casdoorClientId: '{{ env "FLYIAM_CASDOOR_CLIENT_ID" | default "" }}'
+# casdoor Client 密钥 配置（环境变量：FLYIAM_CASDOOR_CLIENT_SECRET）
 casdoorClientSecret: '{{ env "FLYIAM_CASDOOR_CLIENT_SECRET" | default "" }}'
 # 应用证书名（Casdoor 内置证书）
 casdoorCertificate: '{{ env "FLYIAM_CASDOOR_CERTIFICATE" | default "cert-built-in" }}'
 # 组织名称与显示名
 casdoorOrganizationName: '{{ env "FLYIAM_CASDOOR_ORGANIZATION" | default "flyiam" }}'
+# casdoor Organization Display 名称 配置（环境变量：FLYIAM_CASDOOR_ORGANIZATION_DISPLAY_NAME）
 casdoorOrganizationDisplayName: '{{ env "FLYIAM_CASDOOR_ORGANIZATION_DISPLAY_NAME" | default "FlyIAM" }}'
 # 应用名称与显示名
 casdoorApplicationName: '{{ env "FLYIAM_CASDOOR_APPLICATION" | default "flyiam" }}'
+# casdoor Application Display 名称 配置（环境变量：FLYIAM_CASDOOR_APPLICATION_DISPLAY_NAME）
 casdoorApplicationDisplayName: '{{ env "FLYIAM_CASDOOR_APPLICATION_DISPLAY_NAME" | default "FlyIAM" }}'
 # 新用户默认密码（不再提供代码内默认值，此处仅作为 Chart 注入默认，生产请覆盖）
 casdoorDefaultPassword: '{{ env "FLYIAM_CASDOOR_DEFAULT_PASSWORD" | default "ysyh!9Sky" }}'
@@ -182,13 +197,17 @@ casdoorSyncRetryInterval: {{ env "FLYIAM_CASDOOR_SYNC_RETRY_INTERVAL" | default 
 # ==================== 节点调度配置 ====================
 # 节点标签（用于节点亲和性）
 nodeLabel: '{{ env "FLYIAM_NODE_LABEL" | default "flyiam" }}'
+# 硬性节点亲和标签值（环境变量：FLYIAM_NODE_LABEL_VALUE）
 nodeLabelValue: '{{ env "FLYIAM_NODE_LABEL_VALUE" | default "true" }}'
 
 # ==================== 资源限制配置 ====================
 # FlyIAM 资源配置
 resourcesRequestsCpu: '{{ env "FLYIAM_RES_REQ_CPU" | default "100m" }}'
+# 资源内存 requests（环境变量：FLYIAM_RES_REQ_MEM）
 resourcesRequestsMemory: '{{ env "FLYIAM_RES_REQ_MEM" | default "256Mi" }}'
+# 资源 CPU limits（环境变量：FLYIAM_RES_LIM_CPU）
 resourcesLimitsCpu: '{{ env "FLYIAM_RES_LIM_CPU" | default "2" }}'
+# 资源内存 limits（环境变量：FLYIAM_RES_LIM_MEM）
 resourcesLimitsMemory: '{{ env "FLYIAM_RES_LIM_MEM" | default "1Gi" }}'
 
 # ==================== HPA 自动扩缩容配置 ====================

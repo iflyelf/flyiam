@@ -105,6 +105,7 @@ livenessProbe:
   timeoutSeconds: 5
   failureThreshold: 3
 
+# 就绪探针配置
 readinessProbe:
   httpGet:
     path: /health
@@ -155,6 +156,7 @@ securityContext:
 # ============================================
 podAnnotations: {}
 
+# Pod 附加标签
 podLabels:
   environment: {{ .Values.environment | quote }}
 
